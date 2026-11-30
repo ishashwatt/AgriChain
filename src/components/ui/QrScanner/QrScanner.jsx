@@ -1,23 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
-import QrScanner from 'qr-scanner';
-import { Button } from '../button';
-import { Card } from '../card';
+import { useEffect, useRef, useState } from "react";
+import QrScanner from "qr-scanner";
+import { Button } from "../button";
+import { Card } from "../card";
 
-interface QRScannerProps {
-  onScan: (result: string) => void;
-  onError?: (error: Error) => void;
-}
-
-export const QRCodeScanner: React.FC<QRScannerProps> = ({ onScan, onError }) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
+export const QRCodeScanner = ({ onScan, onError }) => {
+  const videoRef = useRef(null);
+  const scannerRef = useRef(null);
   const [isScanning, setIsScanning] = useState(false);
   const [hasCamera, setHasCamera] = useState(false);
-  const scannerRef = useRef<QrScanner | null>(null);
 
   useEffect(() => {
-    // Check if camera is available
     QrScanner.hasCamera().then(setHasCamera);
-    
+
     return () => {
       if (scannerRef.current) {
         scannerRef.current.destroy();
@@ -33,8 +27,7 @@ export const QRCodeScanner: React.FC<QRScannerProps> = ({ onScan, onError }) => 
         videoRef.current,
         (result) => {
           onScan(result.data);
-          // Optional: Stop scanning after successful scan
-          // stopScanning();
+          stopScanning();
         },
         {
           returnDetailedScanResult: true,
@@ -49,7 +42,6 @@ export const QRCodeScanner: React.FC<QRScannerProps> = ({ onScan, onError }) => 
       if (onError && error instanceof Error) {
         onError(error);
       }
-      console.error('Failed to start scanner:', error);
     }
   };
 
@@ -63,8 +55,10 @@ export const QRCodeScanner: React.FC<QRScannerProps> = ({ onScan, onError }) => 
 
   if (!hasCamera) {
     return (
-      <Card className="p-4">
-        <p className="text-red-500">No camera found. Please make sure your device has a camera and you've granted permission to use it.</p>
+      <Card className="p-4 bg-muted/40">
+        <p className="text-sm text-muted-foreground">
+          No camera detected on this device. You can still enter a Batch ID or click any sample batch below.
+        </p>
       </Card>
     );
   }
@@ -72,13 +66,13 @@ export const QRCodeScanner: React.FC<QRScannerProps> = ({ onScan, onError }) => 
   return (
     <Card className="p-4">
       <div className="flex flex-col items-center gap-4">
-        <div className="relative w-full max-w-md aspect-video rounded-lg overflow-hidden">
+        <div className="relative w-full max-w-md aspect-video rounded-lg overflow-hidden bg-black/5">
           <video ref={videoRef} className="w-full h-full object-cover" />
         </div>
         <div className="flex gap-2">
           {!isScanning ? (
             <Button onClick={startScanning} variant="default">
-              Start Scanning
+              Start Camera Scan
             </Button>
           ) : (
             <Button onClick={stopScanning} variant="destructive">
